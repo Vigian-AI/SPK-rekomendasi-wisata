@@ -1,0 +1,21 @@
+{
+  "name": "spk-rekomendasi-wisata-server",
+  "version": "1.0.0",
+  "description": "Backend API for SPK Rekomendasi Wisata Kebumen",
+  "license": "ISC",
+  "author": "VG",
+  "type": "commonjs",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node src/index.js",
+    "seed": "psql -U postgres -d spk_kebumen -f src/config/seed.sql"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.2.1",
+    "pg": "^8.15.5"
+  }
+}
+}
