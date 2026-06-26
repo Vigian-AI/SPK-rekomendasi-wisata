@@ -16,10 +16,11 @@ export default function Footer() {
 
 const styles = {
   footer: {
-    backgroundColor: '#064e3b',
-    color: '#d1fae5',
+    backgroundColor: '#0f172a',
+    color: '#94a3b8',
     padding: '32px 16px',
     textAlign: 'center',
+    borderTop: '1px solid #1e293b',
   },
   inner: {
     maxWidth: '600px',
@@ -27,19 +28,19 @@ const styles = {
   },
   brand: {
     fontSize: '18px',
-    fontWeight: 'bold',
-    color: '#ffffff',
+    fontWeight: 700,
+    color: '#f8fafc',
     display: 'block',
     marginBottom: '8px',
   },
   text: {
     fontSize: '14px',
-    color: '#a7f3d0',
+    color: '#64748b',
     margin: '4px 0',
   },
   copyright: {
     fontSize: '12px',
-    color: '#6ee7b7',
+    color: '#475569',
     marginTop: '16px',
   },
 };

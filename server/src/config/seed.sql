@@ -44,3 +44,19 @@ INSERT INTO destinations (destination_name, description, longlat, image, categor
 ('Candi Cangkuang', 'Candi Hindu bersejarah dari abad ke-8. Menjadi objek wisata religi dan budaya.', '-7.6567,109.2834', 'https://example.com/candi-cangkuang.jpg', 'sejarah', 4.4, 5000, 19000);
 
 SELECT setval(pg_get_serial_sequence('destinations', 'id'), COALESCE((SELECT MAX(id) FROM destinations), 0) + 1, false);
+
+CREATE TABLE IF NOT EXISTS comments (
+    id SERIAL PRIMARY KEY,
+    destination_id INTEGER NOT NULL REFERENCES destinations(id) ON DELETE CASCADE,
+    user_id VARCHAR(100) NOT NULL,
+    comment TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_comments_destination ON comments(destination_id);
+
+INSERT INTO comments (destination_id, user_id, comment) VALUES
+(1, 'user1', 'Pantai yang sangat indah!'),
+(1, 'user2', 'Ombaknya menenangkan, recommended.');
+
+SELECT setval(pg_get_serial_sequence('comments', 'id'), COALESCE((SELECT MAX(id) FROM comments), 0) + 1, false);

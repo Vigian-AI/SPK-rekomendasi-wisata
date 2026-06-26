@@ -1,20 +1,5 @@
 const express = require('express');
-const { Pool } = require('pg');
-
-const pool = new Pool({
-  host: process.env.DB_HOST || 'localhost',
-  port: parseInt(process.env.DB_PORT || '5432'),
-  user: process.env.DB_USER || 'postgres',
-  password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'spk_kebumen',
-  max: 20,
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 5000,
-});
-
-pool.on('error', (err) => {
-  console.error('Unexpected PostgreSQL client error:', err.message);
-});
+const pool = require('../config/db');
 
 const router = express.Router();
 
@@ -64,6 +49,31 @@ router.get('/top', async (req, res) => {
     res.json({ status: 'success', data: result.rows });
   } catch (error) {
     console.error('Error fetching top destinations:', error);
+    res.status(500).json({ status: 'error', message: error.message });
+  }
+});
+
+router.get('/:id/comments', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const result = await pool.query('SELECT * FROM comments WHERE destination_id = $1 ORDER BY created_at DESC', [id]);
+    res.json({ status: 'success', data: result.rows });
+  } catch (error) {
+    console.error('Error fetching comments:', error);
+    res.status(500).json({ status: 'error', message: error.message });
+  }
+});
+
+router.post('/comment', async (req, res) => {
+  try {
+    const { user_id, destination_id, comment } = req.body;
+    if (!user_id || !destination_id || !comment) {
+      return res.status(400).json({ status: 'error', message: 'user_id, destination_id, and comment are required' });
+    }
+    const result = await pool.query('INSERT INTO comments (destination_id, user_id, comment) VALUES ($1, $2, $3) RETURNING id', [destination_id, user_id, comment]);
+    res.status(201).json({ status: 'success', data: { id: result.rows[0].id, destination_id, user_id, comment } });
+  } catch (error) {
+    console.error('Error adding comment:', error);
     res.status(500).json({ status: 'error', message: error.message });
   }
 });

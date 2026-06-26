@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { FaSearch, FaListUl, FaStar } from 'react-icons/fa';
 import api from '../api';
 import PlaceCard from '../components/PlaceCard';
 import QuizFlow from '../components/QuizFlow';
@@ -32,10 +32,9 @@ export default function Home() {
   };
 
   return (
-    <div style={{ paddingBottom: '80px' }}>
+    <div style={{ paddingBottom: '80px', backgroundColor: '#f8fafc' }}>
       {/* Hero Banner */}
       <section style={styles.hero}>
-        <div style={styles.heroOverlay} />
         <div style={styles.heroContent}>
           <span style={styles.badge}>Sistem Rekomendasi Terbaik</span>
           <h1 style={styles.heroTitle}>Jelajahi Wisata<br />Kebumen</h1>
@@ -46,10 +45,12 @@ export default function Home() {
             <button style={styles.primaryBtn} onClick={() => {
               window.dispatchEvent(new Event('openQuiz'));
             }}>
-              🔍 Mulai Rekomendasi
+              <FaSearch style={{ marginRight: '8px' }} />
+              Mulai Rekomendasi
             </button>
             <button style={styles.secondaryBtn} onClick={() => { window.location.href = '/places'; }}>
-              📋 Lihat Semua Destinasi
+              <FaListUl style={{ marginRight: '8px' }} />
+              Lihat Semua Destinasi
             </button>
           </div>
           <div style={styles.statsRow}>
@@ -72,7 +73,7 @@ export default function Home() {
       {/* Quick Search */}
       <section style={styles.section}>
         <div style={styles.container}>
-          <h2 style={styles.sectionTitle}>🔎 Cari Destinasi</h2>
+          <h2 style={styles.sectionTitle}><FaSearch style={{ marginRight: '8px' }} /> Cari Destinasi</h2>
           <div style={styles.searchWrap}>
             <input
               type="text"
@@ -104,7 +105,7 @@ export default function Home() {
         <div style={styles.container}>
           <div style={styles.spkBanner}>
             <div>
-              <h3 style={styles.spkTitle}>✨ Rekomendasi Personal dengan SPK</h3>
+              <h3 style={styles.spkTitle}><FaStar style={{ marginRight: '8px' }} /> Rekomendasi Personal dengan SPK</h3>
               <p style={styles.spkDesc}>
                 Jawab 5 pertanyaan singkat dan dapatkan 3 rekomendasi destinasi terbaik yang disesuaikan dengan preferensi dan lokasi Anda.
               </p>
@@ -120,7 +121,7 @@ export default function Home() {
       <section style={styles.section}>
         <div style={styles.container}>
           <div style={styles.sectionHeader}>
-            <h2 style={styles.sectionTitle}>⭐ Destinasi Terpopuler</h2>
+            <h2 style={styles.sectionTitle}><FaStar style={{ marginRight: '8px', color: '#d97706' }} /> Destinasi Terpopuler</h2>
             {!loading && (
               <button style={styles.linkBtn} onClick={() => { window.location.href = '/places'; }}>
                 Lihat Semua →
@@ -168,49 +169,40 @@ export default function Home() {
   );
 }
 
+import { FaMountain, FaUmbrellaBeach, FaLandmark, FaMosque, FaUtensils, FaScroll, FaBook, FaUserFriends } from 'react-icons/fa';
+
 function catLabel(cat) {
   const labels = {
-    alam: '🏔️ Wisata Alam',
-    pantai: '🏖️ Wisata Pantai',
-    budaya: '🏯 Wisata Budaya',
-    religi: '🕌 Wisata Religi',
-    kuliner: '🍜 Wisata Kuliner',
-    sejarah: '📜 Wisata Sejarah',
-    edukasi: '📚 Wisata Edukasi',
-    keluarga: '👨‍👩‍👧 Wisata Keluarga',
+    alam: <><FaMountain style={{ marginRight: '6px', color: '#059669' }} />Wisata Alam</>,
+    pantai: <><FaUmbrellaBeach style={{ marginRight: '6px', color: '#059669' }} />Wisata Pantai</>,
+    budaya: <><FaLandmark style={{ marginRight: '6px', color: '#059669' }} />Wisata Budaya</>,
+    religi: <><FaMosque style={{ marginRight: '6px', color: '#059669' }} />Wisata Religi</>,
+    kuliner: <><FaUtensils style={{ marginRight: '6px', color: '#059669' }} />Wisata Kuliner</>,
+    sejarah: <><FaScroll style={{ marginRight: '6px', color: '#059669' }} />Wisata Sejarah</>,
+    edukasi: <><FaBook style={{ marginRight: '6px', color: '#059669' }} />Wisata Edukasi</>,
+    keluarga: <><FaUserFriends style={{ marginRight: '6px', color: '#059669' }} />Wisata Keluarga</>,
   };
   return labels[cat] || cat;
 }
 
 const styles = {
   hero: {
-    position: 'relative',
-    minHeight: '500px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    textAlign: 'center',
-    background: 'linear-gradient(135deg, #064e3b 0%, #065f46 40%, #047857 100%)',
-    overflow: 'hidden',
-  },
-  heroOverlay: {
-    position: 'absolute',
-    inset: 0,
-    background: 'radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.3) 100%)',
+    backgroundColor: '#0f172a',
+    padding: '60px 20px',
+    borderBottom: '1px solid #1e293b',
   },
   heroContent: {
-    position: 'relative',
-    zIndex: 1,
-    padding: '40px 20px',
     maxWidth: '700px',
+    margin: '0 auto',
+    textAlign: 'center',
   },
   badge: {
     display: 'inline-block',
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    border: '1px solid rgba(255,255,255,0.3)',
-    color: '#bbf7d0',
+    backgroundColor: '#f8fafc',
+    border: '1px solid #e2e8f0',
+    color: '#059669',
     padding: '5px 16px',
-    borderRadius: '20px',
+    borderRadius: '2px',
     fontSize: '12px',
     fontWeight: 600,
     letterSpacing: '0.5px',
@@ -220,13 +212,13 @@ const styles = {
   heroTitle: {
     fontSize: 'clamp(28px, 6vw, 42px)',
     fontWeight: 800,
-    color: '#ffffff',
+    color: '#f8fafc',
     margin: '0 0 16px',
     lineHeight: 1.2,
   },
   heroDesc: {
     fontSize: '15px',
-    color: '#a7f3d0',
+    color: '#94a3b8',
     margin: '0 0 28px',
     lineHeight: 1.7,
   },
@@ -241,22 +233,26 @@ const styles = {
     padding: '14px 28px',
     fontSize: '15px',
     fontWeight: 600,
-    backgroundColor: '#16a34a',
-    color: '#fff',
+    backgroundColor: '#059669',
+    color: '#ffffff',
     border: 'none',
-    borderRadius: '12px',
+    borderRadius: '4px',
     cursor: 'pointer',
-    boxShadow: '0 4px 12px rgba(22,163,74,0.4)',
+    boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
+    display: 'inline-flex',
+    alignItems: 'center',
   },
   secondaryBtn: {
     padding: '14px 28px',
     fontSize: '15px',
     fontWeight: 600,
     backgroundColor: 'transparent',
-    color: '#fff',
-    border: '2px solid rgba(255,255,255,0.4)',
-    borderRadius: '12px',
+    color: '#f8fafc',
+    border: '1px solid #e2e8f0',
+    borderRadius: '4px',
     cursor: 'pointer',
+    display: 'inline-flex',
+    alignItems: 'center',
   },
   statsRow: {
     display: 'flex',
@@ -268,18 +264,18 @@ const styles = {
     display: 'block',
     fontSize: '24px',
     fontWeight: 800,
-    color: '#ffffff',
+    color: '#f8fafc',
   },
   statLabel: {
     display: 'block',
     fontSize: '12px',
-    color: '#bbf7d0',
+    color: '#94a3b8',
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
   },
   section: {
     padding: '40px 0',
-    borderBottom: '1px solid #f3f4f6',
+    borderBottom: '1px solid #e2e8f0',
   },
   container: {
     maxWidth: '1200px',
@@ -289,8 +285,10 @@ const styles = {
   sectionTitle: {
     fontSize: '20px',
     fontWeight: 700,
-    color: '#1f2937',
+    color: '#0f172a',
     margin: '0 0 20px',
+    display: 'flex',
+    alignItems: 'center',
   },
   sectionHeader: {
     display: 'flex',
@@ -300,7 +298,7 @@ const styles = {
   },
   linkBtn: {
     fontSize: '14px',
-    color: '#16a34a',
+    color: '#059669',
     fontWeight: 600,
     background: 'none',
     border: 'none',
@@ -315,40 +313,46 @@ const styles = {
     flex: 1,
     padding: '12px 16px',
     fontSize: '14px',
-    border: '2px solid #d1d5db',
-    borderRadius: '10px',
+    border: '1px solid #e2e8f0',
+    borderRadius: '4px',
     outline: 'none',
+    backgroundColor: '#ffffff',
+    color: '#0f172a',
   },
   searchBtn: {
     padding: '12px 20px',
     fontSize: '14px',
     fontWeight: 600,
-    backgroundColor: '#16a34a',
-    color: '#fff',
+    backgroundColor: '#059669',
+    color: '#ffffff',
     border: 'none',
-    borderRadius: '10px',
+    borderRadius: '4px',
     cursor: 'pointer',
+    boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
   },
   spkBanner: {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: '20px',
-    backgroundColor: '#f0fdf4',
-    border: '1px solid #bbf7d0',
-    borderRadius: '16px',
+    backgroundColor: '#ffffff',
+    borderRadius: '4px',
     padding: '24px',
     flexWrap: 'wrap',
+    border: '1px solid #e2e8f0',
+    boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
   },
   spkTitle: {
     fontSize: '18px',
     fontWeight: 700,
-    color: '#064e3b',
+    color: '#0f172a',
     margin: '0 0 6px',
+    display: 'flex',
+    alignItems: 'center',
   },
   spkDesc: {
     fontSize: '14px',
-    color: '#374151',
+    color: '#475569',
     margin: 0,
     lineHeight: 1.6,
     maxWidth: '450px',
@@ -357,12 +361,13 @@ const styles = {
     padding: '12px 24px',
     fontSize: '15px',
     fontWeight: 600,
-    backgroundColor: '#16a34a',
-    color: '#fff',
+    backgroundColor: '#059669',
+    color: '#ffffff',
     border: 'none',
-    borderRadius: '12px',
+    borderRadius: '4px',
     cursor: 'pointer',
     whiteSpace: 'nowrap',
+    boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
   },
   grid: {
     display: 'grid',
@@ -371,7 +376,7 @@ const styles = {
   },
   loading: {
     textAlign: 'center',
-    color: '#6b7280',
+    color: '#64748b',
     padding: '40px',
     fontSize: '15px',
   },

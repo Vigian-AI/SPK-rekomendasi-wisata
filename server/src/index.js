@@ -32,31 +32,13 @@ app.use((err, _req, res, _next) => {
 
 (async () => {
   try {
-    const { Pool } = require('pg');
-    const setupPool = new Pool({
-      host: process.env.DB_HOST || 'localhost',
-      port: parseInt(process.env.DB_PORT || '5432'),
-      user: process.env.DB_USER || 'postgres',
-      password: process.env.DB_PASSWORD || '',
-      database: 'postgres',
-    });
-
-    const dbName = process.env.DB_NAME || 'spk_kebumen';
-    const checkResult = await setupPool.query("SELECT 1 FROM pg_database WHERE datname = $1", [dbName]);
-
-    if (checkResult.rows.length === 0) {
-      console.log(`Creating database "${dbName}"...`);
-      await setupPool.query(`CREATE DATABASE ${dbName}`);
-      console.log(`Database "${dbName}" created. Run seed.sql to populate.`);
-    } else {
-      const countResult = await setupPool.query(`SELECT COUNT(*) as cnt FROM ${dbName}.destinations`);
-      console.log(`Database "${dbName}" exists. destinations count: ${countResult.rows[0]?.cnt ?? 'N/A'}`);
-    }
-
-    await setupPool.end();
+    const pool = require('./config/db');
+    const result = await pool.query('SELECT COUNT(*) as cnt FROM destinations');
+    console.log(`Database connected. Destinations count: ${result.rows[0].cnt}`);
   } catch (err) {
-    console.error('DB setup note:', err.message);
-    console.log('Run: psql -U postgres -d spk_kebumen -f server/src/config/seed.sql');
+    console.error('Database connection failed:', err.message);
+    console.log('Pastikan database sudah dibuat. Jalankan: psql -U postgres -d spk_kebumen -f server/src/config/seed.sql');
+    process.exit(1);
   }
 
   app.listen(PORT, '0.0.0.0', () => {

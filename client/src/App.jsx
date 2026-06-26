@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom';
+import { FaMeh } from 'react-icons/fa';
 import Navigation from './components/Navigation';
 import Footer from './components/Footer';
 import QuizFlow from './components/QuizFlow';
@@ -8,13 +9,16 @@ import Results from './pages/Results';
 import Places from './pages/Places';
 import PlaceDetail from './pages/PlaceDetail';
 import Find from './pages/Find';
+import Quiz from './pages/Quiz';
+import api from './api';
 
 function Layout() {
   return (
     <>
-      <main style={{ minHeight: '100vh', backgroundColor: '#ffffff' }}>
+      <main style={{ minHeight: '100vh', backgroundColor: '#f8fafc' }}>
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/quiz" element={<Quiz />} />
           <Route path="/results" element={<ResultsPage />} />
           <Route path="/places" element={<PlacesPage />} />
           <Route path="/places/:id" element={<PlaceDetailPage />} />
@@ -40,13 +44,8 @@ function QuizProvider() {
   }, []);
 
   const handleQuizSubmit = async (payload) => {
-    const res = await fetch('http://localhost:3001/api/predict', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    const data = await res.json();
-    localStorage.setItem('spkResult', JSON.stringify(data));
+    const res = await api.predict(payload.preferences, payload.userLongLat);
+    localStorage.setItem('spkResult', JSON.stringify(res));
     setShowQuiz(false);
     navigate('/results');
   };
@@ -69,10 +68,10 @@ function FindPage() {
 }
 function NotFound() {
   return (
-    <div style={{ textAlign: 'center', padding: '80px 20px', color: '#6b7280' }}>
-      <span style={{ fontSize: '48px' }}>😕</span>
-      <h2>Halaman tidak ditemukan</h2>
-      <a href="/" style={{ color: '#16a34a', fontWeight: 600 }}>
+    <div style={{ textAlign: 'center', padding: '80px 20px', color: '#64748b' }}>
+      <span style={{ fontSize: '48px', display: 'block', marginBottom: '16px' }}><FaMeh /></span>
+      <h2 style={{ fontWeight: 700, color: '#0f172a', marginBottom: '8px' }}>Halaman tidak ditemukan</h2>
+      <a href="/" style={{ color: '#059669', fontWeight: 600 }}>
         ← Kembali ke Beranda
       </a>
     </div>

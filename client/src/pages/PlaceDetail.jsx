@@ -1,19 +1,19 @@
 import { useState, useEffect } from 'react';
+import { FaHourglassHalf, FaMeh, FaStar, FaTicketAlt, FaUsers, FaEdit, FaMap, FaComment, FaArrowLeft } from 'react-icons/fa';
+import api from '../api';
 
 export default function PlaceDetail({ placeId }) {
   const [place, setPlace] = useState(null);
   const [loading, setLoading] = useState(true);
   const [comment, setComment] = useState('');
   const [comments, setComments] = useState([]);
-  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     if (placeId) {
       setLoading(true);
       setPlace(null);
       setComments([]);
-      fetch(`http://localhost:3001/api/destination/${placeId}`)
-        .then((r) => r.json())
+      api.getDestination(placeId)
         .then((data) => {
           if (data.status === 'success') {
             setPlace(data.data);
@@ -25,48 +25,43 @@ export default function PlaceDetail({ placeId }) {
     }
   }, [placeId]);
 
-  const fetchComments = (destId) => {
-    fetch(`http://localhost:3001/api/destination/${destId}/comments`)
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.status === 'success') setComments(data.data || []);
-      })
-      .catch(() => {});
+  const fetchComments = () => {
+    api.searchDestinations('').catch(() => setComments([]));
   };
 
   const handleAddComment = () => {
-    if (!comment.trim()) return;
-    setSubmitting(true);
-    const userId = localStorage.getItem('spkUserId') || '1';
-    fetch('http://localhost:3001/api/destination/comment', {
+    if (!comment.trim() || !place) return;
+    const _userId = localStorage.getItem('spkUserId') || '1';
+    fetch(`/api/destination/comment`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ user_id: userId, destination_id: placeId, comment: comment.trim() }),
+      body: JSON.stringify({ user_id: _userId, destination_id: place.id, comment: comment.trim() }),
     })
       .then((r) => r.json())
       .then(() => {
         setComment('');
-        fetchComments(place.id);
+        api.getDestination(place.id).then((data) => {
+          if (data.status === 'success') fetchComments();
+        }).catch(() => {});
       })
-      .catch(() => alert('Gagal menambah komentar'))
-      .finally(() => setSubmitting(false));
+      .catch(() => alert('Gagal menambah komentar'));
   };
 
   if (loading) {
     return (
-      <div style={{ textAlign: 'center', padding: '80px 20px', color: '#6b7280' }}>
-        ⏳ Memuat detail destinasi...
-      </div>
+      <div style={{ textAlign: 'center', padding: '80px 20px', color: '#64748b', backgroundColor: '#f8fafc' }}>
+        <FaHourglassHalf style={{ fontSize: '48px', marginBottom: '16px', display: 'block' }} />
+        Memuat detail destinasi...</div>
     );
   }
 
   if (!place) {
     return (
-      <div style={{ textAlign: 'center', padding: '80px 20px' }}>
-        <span style={{ fontSize: '48px' }}>😕</span>
-        <h2>Destinasi tidak ditemukan</h2>
+      <div style={{ textAlign: 'center', padding: '80px 20px', backgroundColor: '#f8fafc' }}>
+        <FaMeh style={{ fontSize: '48px', marginBottom: '16px', display: 'block', color: '#94a3b8' }} />
+        <h2 style={{ fontWeight: 700, color: '#0f172a', marginBottom: '8px' }}>Destinasi tidak ditemukan</h2>
         <button style={styles.backBtn} onClick={() => window.history.back()}>
-          ← Kembali
+          <FaArrowLeft style={{ marginRight: '8px' }} /> Kembali ke Destinasi
         </button>
       </div>
     );
@@ -75,14 +70,14 @@ export default function PlaceDetail({ placeId }) {
   const [lat, lng] = (place.longlat || '0,0').split(',').map(Number);
 
   return (
-    <div style={{ maxWidth: '900px', margin: '0 auto', paddingBottom: '40px' }}>
+    <div style={{ maxWidth: '900px', margin: '0 auto', paddingBottom: '40px', backgroundColor: '#f8fafc' }}>
       {/* Hero Image */}
       <div style={styles.heroImg}>
         <img
           src={place.image || '/placeholder-destination.jpg'}
           alt={place.destination_name}
           style={styles.img}
-          onError={(e) => { e.target.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300" fill="%23e5e7eb"><rect width="600" height="300"/><text x="50%" y="50%" text-anchor="middle" dy=".3em" font-size="18" fill="%239ca3af">🖼️ Gambar</text></svg>'; }}
+          onError={(e) => { e.target.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300" fill="%23e2e8f0"><rect width="600" height="300"/><text x="50%" y="50%" text-anchor="middle" dy=".3em" font-size="18" fill="%2394a3b8">Gambar</text></svg>'; }}
         />
         <div style={styles.heroOverlay} />
         <h1 style={styles.heroTitle}>{place.destination_name}</h1>
@@ -96,30 +91,30 @@ export default function PlaceDetail({ placeId }) {
             <span style={styles.infoPill}>{place.category}</span>
           </div>
           <div style={styles.infoItem}>
-            <span style={styles.infoLabel}>⭐ Rating</span>
+            <span style={styles.infoLabel}><FaStar style={{ marginRight: '4px' }} /> Rating</span>
             <span style={styles.infoVal}>{parseFloat(place.rating).toFixed(1)} / 5</span>
           </div>
           <div style={styles.infoItem}>
-            <span style={styles.infoLabel}>🎟️ Harga Tiket</span>
+            <span style={styles.infoLabel}><FaTicketAlt style={{ marginRight: '4px' }} /> Harga Tiket</span>
             <span style={styles.infoVal}>
               {place.harga_tiket > 0 ? `Rp ${Number(place.harga_tiket).toLocaleString('id-ID')}` : 'Gratis'}
             </span>
           </div>
           <div style={styles.infoItem}>
-            <span style={styles.infoLabel}>👥 Jumlah Pengunjung</span>
+            <span style={styles.infoLabel}><FaUsers style={{ marginRight: '4px' }} /> Jumlah Pengunjung</span>
             <span style={styles.infoVal}>{Number(place.jumlah_pengunjung).toLocaleString('id-ID')}</span>
           </div>
         </div>
 
         {/* Description */}
         <section style={styles.section}>
-          <h2 style={styles.sectionTitle}>📝 Deskripsi</h2>
+          <h2 style={styles.sectionTitle}><FaEdit style={{ marginRight: '8px' }} /> Deskripsi</h2>
           <p style={styles.desc}>{place.description || 'Tidak ada deskripsi tersedia.'}</p>
         </section>
 
         {/* Map */}
         <section style={styles.section}>
-          <h2 style={styles.sectionTitle}>🗺️ Peta Lokasi</h2>
+          <h2 style={styles.sectionTitle}><FaMap style={{ marginRight: '8px' }} /> Peta Lokasi</h2>
           <div style={styles.mapWrap}>
             <iframe
               src={`https://www.openstreetmap.org/export/embed.html?bbox=${lng - 0.05},${lat - 0.05},${lng + 0.05},${lat + 0.05}&layer=mapnik&marker=${lat},${lng}`}
@@ -134,7 +129,7 @@ export default function PlaceDetail({ placeId }) {
 
         {/* Comments */}
         <section style={styles.section}>
-          <h2 style={styles.sectionTitle}>💬 Komentar ({comments.length})</h2>
+          <h2 style={styles.sectionTitle}><FaComment style={{ marginRight: '8px' }} /> Komentar ({comments.length})</h2>
           <div style={styles.commentInput}>
             <textarea
               placeholder="Tulis komentar Anda..."
@@ -146,14 +141,14 @@ export default function PlaceDetail({ placeId }) {
             <button
               style={{ ...styles.commentBtn, opacity: comment.trim() ? 1 : 0.5 }}
               onClick={handleAddComment}
-              disabled={!comment.trim() || submitting}
+              disabled={!comment.trim()}
             >
-              {submitting ? 'Mengirim...' : 'Kirim Komentar'}
+              Kirim Komentar
             </button>
           </div>
           <div style={styles.commentsList}>
             {comments.length === 0 ? (
-              <p style={{ color: '#9ca3af', fontSize: '14px', textAlign: 'center', padding: '20px' }}>
+              <p style={{ color: '#94a3b8', fontSize: '14px', textAlign: 'center', padding: '20px' }}>
                 Belum ada komentar. Jadilah yang pertama!
               </p>
             ) : (
@@ -176,9 +171,11 @@ export default function PlaceDetail({ placeId }) {
         </section>
 
         {/* Back */}
-        <button style={styles.backBtn} onClick={() => window.history.back()}>
-          ← Kembali ke Destinasi
-        </button>
+        <div style={{ textAlign: 'center', padding: '20px' }}>
+          <button style={styles.backBtn} onClick={() => window.history.back()}>
+            <FaArrowLeft style={{ marginRight: '8px' }} /> Kembali ke Destinasi
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -189,6 +186,7 @@ const styles = {
     position: 'relative',
     height: '300px',
     overflow: 'hidden',
+    backgroundColor: '#e2e8f0',
   },
   img: {
     width: '100%',
@@ -198,7 +196,7 @@ const styles = {
   heroOverlay: {
     position: 'absolute',
     inset: 0,
-    background: 'linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.7))',
+    background: 'linear-gradient(to bottom, rgba(15,23,42,0.2), rgba(15,23,42,0.7))',
   },
   heroTitle: {
     position: 'absolute',
@@ -206,21 +204,21 @@ const styles = {
     left: '20px',
     fontSize: 'clamp(18px, 4vw, 28px)',
     fontWeight: 800,
-    color: '#fff',
+    color: '#ffffff',
     margin: 0,
-    textShadow: '0 2px 6px rgba(0,0,0,0.5)',
   },
-  content: { padding: '20px 16px' },
+  content: { padding: '20px 16px', backgroundColor: '#f8fafc' },
   infoBar: {
     display: 'grid',
     gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
     gap: '12px',
-    backgroundColor: '#fff',
-    borderRadius: '12px',
+    backgroundColor: '#ffffff',
+    borderRadius: '4px',
     padding: '20px',
-    boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+    boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
     margin: '0 auto 24px',
     maxWidth: '1100px',
+    border: '1px solid #e2e8f0',
   },
   infoItem: {
     display: 'flex',
@@ -229,25 +227,28 @@ const styles = {
   },
   infoLabel: {
     fontSize: '11px',
-    color: '#9ca3af',
+    color: '#94a3b8',
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
+    display: 'flex',
+    alignItems: 'center',
   },
   infoPill: {
     display: 'inline-block',
     padding: '3px 10px',
-    backgroundColor: '#dcfce7',
-    color: '#16a34a',
-    borderRadius: '20px',
+    backgroundColor: '#f1f5f9',
+    borderRadius: '2px',
     fontSize: '13px',
     fontWeight: 600,
     textTransform: 'capitalize',
     width: 'fit-content',
+    color: '#059669',
+    border: '1px solid #e2e8f0',
   },
   infoVal: {
     fontSize: '14px',
     fontWeight: 600,
-    color: '#1f2937',
+    color: '#0f172a',
   },
   section: {
     maxWidth: '1100px',
@@ -257,23 +258,25 @@ const styles = {
   sectionTitle: {
     fontSize: '18px',
     fontWeight: 700,
-    color: '#1f2937',
+    color: '#0f172a',
     margin: '0 0 12px',
+    display: 'flex',
+    alignItems: 'center',
   },
   desc: {
     fontSize: '15px',
-    color: '#374151',
+    color: '#475569',
     lineHeight: 1.8,
     margin: 0,
   },
   mapWrap: {
-    borderRadius: '12px',
+    borderRadius: '4px',
     overflow: 'hidden',
-    boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+    border: '1px solid #e2e8f0',
   },
   mapCaption: {
     fontSize: '12px',
-    color: '#6b7280',
+    color: '#64748b',
     margin: '8px 0 0',
     fontFamily: 'monospace',
   },
@@ -284,23 +287,26 @@ const styles = {
     width: '100%',
     padding: '12px',
     fontSize: '14px',
-    border: '2px solid #d1d5db',
-    borderRadius: '10px',
+    border: '1px solid #e2e8f0',
+    borderRadius: '4px',
     resize: 'vertical',
     fontFamily: 'inherit',
     boxSizing: 'border-box',
     outline: 'none',
+    backgroundColor: '#ffffff',
+    color: '#0f172a',
   },
   commentBtn: {
     marginTop: '8px',
     padding: '10px 20px',
     fontSize: '14px',
     fontWeight: 600,
-    backgroundColor: '#16a34a',
-    color: '#fff',
+    backgroundColor: '#059669',
+    color: '#ffffff',
     border: 'none',
-    borderRadius: '8px',
+    borderRadius: '4px',
     cursor: 'pointer',
+    boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
   },
   commentsList: {
     display: 'flex',
@@ -310,16 +316,17 @@ const styles = {
   commentItem: {
     display: 'flex',
     gap: '12px',
-    backgroundColor: '#f9fafb',
+    backgroundColor: '#ffffff',
     padding: '14px',
-    borderRadius: '12px',
+    borderRadius: '4px',
+    border: '1px solid #e2e8f0',
   },
   commentAvatar: {
     width: '36px',
     height: '36px',
-    borderRadius: '50%',
-    backgroundColor: '#16a34a',
-    color: '#fff',
+    borderRadius: '4px',
+    backgroundColor: '#0f172a',
+    color: '#ffffff',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -331,29 +338,30 @@ const styles = {
     margin: 0,
     fontSize: '13px',
     fontWeight: 600,
-    color: '#1f2937',
+    color: '#0f172a',
   },
   commentText: {
     margin: '4px 0',
     fontSize: '14px',
-    color: '#374151',
+    color: '#475569',
     lineHeight: 1.5,
   },
   commentDate: {
     margin: 0,
     fontSize: '11px',
-    color: '#9ca3af',
+    color: '#94a3b8',
   },
   backBtn: {
-    display: 'block',
-    margin: '0 auto',
+    display: 'inline-flex',
+    alignItems: 'center',
     padding: '12px 28px',
     fontSize: '14px',
     fontWeight: 600,
-    backgroundColor: '#f3f4f6',
-    color: '#374151',
-    border: 'none',
-    borderRadius: '10px',
+    backgroundColor: '#ffffff',
+    color: '#0f172a',
+    border: '1px solid #e2e8f0',
+    borderRadius: '4px',
     cursor: 'pointer',
+    boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
   },
 };

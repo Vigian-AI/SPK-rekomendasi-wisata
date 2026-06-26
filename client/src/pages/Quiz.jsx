@@ -1,8 +1,10 @@
+import { FaStar, FaMapMarkerAlt, FaHashtag, FaRuler, FaChartBar, FaTrophy } from 'react-icons/fa';
+
 export default function QuizPage() {
   return (
-    <div style={{ paddingBottom: '80px' }}>
+    <div style={{ paddingBottom: '80px', backgroundColor: '#f8fafc' }}>
       <section style={styles.header}>
-        <h1 style={styles.title}>✨ Rekomendasi Personal</h1>
+        <h1 style={styles.title}><FaStar style={{ marginRight: '8px' }} /> Rekomendasi Personal</h1>
         <p style={styles.desc}>
           Jawab 4 pertanyaan singkat untuk mendapatkan rekomendasi destinasi wisata terbaik di Kebumen yang sesuai dengan preferensi Anda.
         </p>
@@ -11,14 +13,14 @@ export default function QuizPage() {
       <section style={styles.steps}>
         <div style={styles.container}>
           <div style={styles.stepGrid}>
-            {[
-              { num: '1', icon: '📍', title: 'Lokasi', desc: 'Aktifkan GPS untuk mendeteksi lokasi Anda' },
-              { num: '2', icon: '1️⃣', title: 'Jarak', desc: 'Pilih preferensi jarak destinasi' },
-              { num: '3', icon: '2️⃣', title: 'Pengunjung', desc: 'Pilih preferensi jumlah pengunjung' },
-              { num: '4', icon: '3️⃣', title: 'Kategori', desc: 'Pilih kategori wisata favorit Anda' },
-            ].map((step) => (
-              <div key={step.num} style={styles.stepCard}>
-                <div style={styles.stepIcon}>{step.icon}</div>
+              {[
+                { num: '1', icon: <FaMapMarkerAlt />, title: 'Lokasi', desc: 'Aktifkan GPS untuk mendeteksi lokasi Anda' },
+                { num: '2', icon: <><FaHashtag /> 1</>, title: 'Jarak', desc: 'Pilih preferensi jarak destinasi' },
+                { num: '3', icon: <><FaHashtag /> 2</>, title: 'Pengunjung', desc: 'Pilih preferensi jumlah pengunjung' },
+                { num: '4', icon: <><FaHashtag /> 3</>, title: 'Kategori', desc: 'Pilih kategori wisata favorit Anda' },
+              ].map((step) => (
+                <div key={step.num} style={styles.stepCard}>
+                  <div style={styles.stepIcon}>{step.icon}</div>
                 <h4 style={styles.stepTitle}>{step.title}</h4>
                 <p style={styles.stepDesc}>{step.desc}</p>
               </div>
@@ -34,8 +36,8 @@ export default function QuizPage() {
             >
               Mulai Kuesioner →
             </button>
-            <p style={{ marginTop: '12px', fontSize: '13px', color: '#6b7280' }}>
-              atau cari langsung: <a href="/places" style={{ color: '#16a34a' }}>Lihat semua destinasi</a>
+            <p style={{ marginTop: '12px', fontSize: '13px', color: '#64748b' }}>
+              atau cari langsung: <a href="/places" style={{ color: '#059669' }}>Lihat semua destinasi</a>
             </p>
           </div>
         </div>
@@ -43,12 +45,12 @@ export default function QuizPage() {
 
       <section style={styles.howSection}>
         <div style={styles.container}>
-          <h2 style={styles.howTitle}>📐 Bagaimana SPK Bekerja?</h2>
+          <h2 style={styles.howTitle}><FaRuler style={{ marginRight: '8px' }} /> Bagaimana SPK Bekerja?</h2>
           <div style={styles.howGrid}>
             {[
-              { icon: '📊', title: 'Kriteria', text: 'Menggunakan 4 kriteria: Jarak (40%), Rating (30%), Harga Tiket (20%), Jumlah Pengunjung (10%)' },
-              { icon: '📍', title: 'Lokasi', text: 'Menghitung jarak Haversine dari lokasi Anda ke setiap destinasi di Kabupaten Kebumen' },
-              { icon: '🏆', title: 'Peringkat', text: 'Menghitung skor weighted sum dan menunjukkan 3 destinasi terbaik' },
+              { icon: <FaChartBar />, title: 'Kriteria', text: 'Menggunakan 4 kriteria: Jarak (40%), Rating (30%), Harga Tiket (20%), Jumlah Pengunjung (10%)' },
+              { icon: <FaMapMarkerAlt />, title: 'Lokasi', text: 'Menghitung jarak Haversine dari lokasi Anda ke setiap destinasi di Kabupaten Kebumen' },
+              { icon: <FaTrophy />, title: 'Peringkat', text: 'Menghitung skor weighted sum dan menunjukkan 3 destinasi terbaik' },
             ].map((item) => (
               <div key={item.title} style={styles.howCard}>
                 <span style={styles.howIcon}>{item.icon}</span>
@@ -65,10 +67,11 @@ export default function QuizPage() {
 
 const styles = {
   header: {
-    background: 'linear-gradient(135deg, #064e3b, #047857)',
-    color: '#fff',
+    backgroundColor: '#0f172a',
+    color: '#f8fafc',
     textAlign: 'center',
     padding: '48px 20px',
+    borderBottom: '1px solid #1e293b',
   },
   title: {
     fontSize: 'clamp(22px, 5vw, 30px)',
@@ -77,7 +80,7 @@ const styles = {
   },
   desc: {
     fontSize: '14px',
-    color: '#bbf7d0',
+    color: '#94a3b8',
     margin: 0,
     maxWidth: '560px',
     marginLeft: 'auto',
@@ -92,22 +95,23 @@ const styles = {
     gap: '16px',
   },
   stepCard: {
-    backgroundColor: '#fff',
-    borderRadius: '14px',
+    backgroundColor: '#ffffff',
+    borderRadius: '4px',
     padding: '24px 16px',
     textAlign: 'center',
-    boxShadow: '0 2px 10px rgba(0,0,0,0.06)',
+    boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+    border: '1px solid #e2e8f0',
   },
-  stepIcon: { fontSize: '30px', marginBottom: '10px' },
+  stepIcon: { display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '10px', color: '#059669', fontSize: '24px' },
   stepTitle: {
     fontSize: '15px',
     fontWeight: 700,
-    color: '#1f2937',
+    color: '#0f172a',
     margin: '0 0 6px',
   },
   stepDesc: {
     fontSize: '12px',
-    color: '#6b7280',
+    color: '#64748b',
     margin: 0,
     lineHeight: 1.5,
   },
@@ -115,21 +119,21 @@ const styles = {
     padding: '14px 32px',
     fontSize: '16px',
     fontWeight: 700,
-    backgroundColor: '#16a34a',
-    color: '#fff',
+    backgroundColor: '#059669',
+    color: '#ffffff',
     border: 'none',
-    borderRadius: '12px',
+    borderRadius: '4px',
     cursor: 'pointer',
-    boxShadow: '0 4px 14px rgba(22,163,74,0.35)',
+    boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
   },
   howSection: {
     padding: '40px 0',
-    borderTop: '1px solid #f3f4f6',
+    borderTop: '1px solid #e2e8f0',
   },
   howTitle: {
     fontSize: '20px',
     fontWeight: 700,
-    color: '#1f2937',
+    color: '#0f172a',
     margin: '0 0 20px',
     textAlign: 'center',
   },
@@ -139,21 +143,22 @@ const styles = {
     gap: '16px',
   },
   howCard: {
-    backgroundColor: '#f0fdf4',
-    border: '1px solid #bbf7d0',
-    borderRadius: '14px',
+    backgroundColor: '#ffffff',
+    border: '1px solid #e2e8f0',
+    borderRadius: '4px',
     padding: '20px',
+    boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
   },
-  howIcon: { fontSize: '28px', display: 'block', marginBottom: '8px' },
+  howIcon: { display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '8px', color: '#059669', fontSize: '24px' },
   howCardTitle: {
     fontSize: '15px',
     fontWeight: 700,
-    color: '#064e3b',
+    color: '#0f172a',
     margin: '0 0 8px',
   },
   howCardText: {
     fontSize: '13px',
-    color: '#374151',
+    color: '#475569',
     margin: 0,
     lineHeight: 1.6,
   },

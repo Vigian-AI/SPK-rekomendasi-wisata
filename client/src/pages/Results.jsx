@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { FaHourglassHalf, FaExclamationTriangle, FaBullseye, FaChartBar, FaSyncAlt, FaTrophy, FaRuler, FaStar, FaTicketAlt, FaUsers } from 'react-icons/fa';
 
 export default function Results() {
   const [result, setResult] = useState(null);
@@ -20,18 +21,19 @@ export default function Results() {
 
   if (loading) {
     return (
-      <div style={{ textAlign: 'center', padding: '80px 20px', color: '#6b7280' }}>
-        ⏳ Memuat hasil rekomendasi...
+      <div style={{ textAlign: 'center', padding: '80px 20px', color: '#64748b', backgroundColor: '#f8fafc' }}>
+        <FaHourglassHalf style={{ fontSize: '48px', marginBottom: '16px', display: 'block' }} />
+        Memuat hasil rekomendasi...
       </div>
     );
   }
 
   if (!result || result.status !== 'success') {
     return (
-      <div style={{ textAlign: 'center', padding: '80px 20px' }}>
-        <span style={{ fontSize: '48px' }}>⚠️</span>
-        <h2>Belum ada hasil rekomendasi</h2>
-        <p style={{ color: '#6b7280', marginBottom: '20px' }}>
+      <div style={{ textAlign: 'center', padding: '80px 20px', backgroundColor: '#f8fafc' }}>
+        <FaExclamationTriangle style={{ fontSize: '48px', marginBottom: '16px', display: 'block', color: '#94a3b8' }} />
+        <h2 style={{ fontWeight: 700, color: '#0f172a', marginBottom: '8px' }}>Belum ada hasil rekomendasi</h2>
+        <p style={{ color: '#64748b', marginBottom: '20px' }}>
           Silakan jalankan rekomendasi terlebih dahulu.
         </p>
         <button
@@ -47,9 +49,9 @@ export default function Results() {
   const nominees = result.nomineeDestinations || [];
 
   return (
-    <div style={{ paddingBottom: '80px', maxWidth: '900px', margin: '0 auto' }}>
+    <div style={{ paddingBottom: '80px', maxWidth: '900px', margin: '0 auto', backgroundColor: '#f8fafc' }}>
       <section style={styles.header}>
-        <h1 style={styles.title}>🎯 Hasil Rekomendasi</h1>
+        <h1 style={styles.title}><FaBullseye style={{ marginRight: '8px' }} /> Hasil Rekomendasi</h1>
         <p style={styles.subtitle}>
           Berdasarkan preferensi Anda, berikut {nominees.length} destinasi wisata terbaik di Kebumen:
         </p>
@@ -61,7 +63,7 @@ export default function Results() {
       {/* Comparison Table */}
       {nominees.length > 1 && (
         <section style={styles.section}>
-          <h2 style={styles.sectionTitle}>📊 Perbandingan Rekomendasi</h2>
+          <h2 style={styles.sectionTitle}><FaChartBar style={{ marginRight: '8px' }} /> Perbandingan Rekomendasi</h2>
           <div style={styles.tableWrapper}>
             <table style={styles.table}>
               <thead>
@@ -82,7 +84,7 @@ export default function Results() {
                     key={nom.id}
                     style={{
                       ...styles.tr,
-                      backgroundColor: i === 0 ? '#f0fdf4' : i % 2 === 0 ? '#fff' : '#f9fafb',
+                      backgroundColor: i === 0 ? '#f1f5f9' : '#ffffff',
                       cursor: 'pointer',
                     }}
                     onClick={() => navigate(`/places/${nom.id}`)}
@@ -90,7 +92,7 @@ export default function Results() {
                     <td style={styles.td}>
                       <span style={{
                         ...styles.rankBadge,
-                        backgroundColor: i === 0 ? '#16a34a' : i === 1 ? '#f59e0b' : '#9ca3af',
+                        backgroundColor: i === 0 ? '#0f172a' : i === 1 ? '#475569' : '#94a3b8',
                       }}>
                         {i + 1}
                       </span>
@@ -102,12 +104,12 @@ export default function Results() {
                       <span style={styles.catPill}>{nom.category}</span>
                     </td>
                     <td style={styles.td}>{nom.distance} km</td>
-                    <td style={styles.td}>⭐ {parseFloat(nom.rating).toFixed(1)}</td>
+                    <td style={styles.td}><FaStar style={{ marginRight: '4px', color: '#d97706' }} /> {parseFloat(nom.rating).toFixed(1)}</td>
                     <td style={styles.td}>
                       {nom.harga_tiket > 0 ? `Rp ${Number(nom.harga_tiket).toLocaleString('id-ID')}` : 'Gratis'}
                     </td>
                     <td style={styles.td}>{Number(nom.jumlah_pengunjung).toLocaleString('id-ID')}</td>
-                    <td style={{ ...styles.td, fontWeight: 700, color: '#16a34a' }}>
+                    <td style={{ ...styles.td, fontWeight: 700, color: '#059669' }}>
                       {(nom.score * 100).toFixed(1)}%
                     </td>
                   </tr>
@@ -120,7 +122,7 @@ export default function Results() {
 
       <div style={{ textAlign: 'center', padding: '20px' }}>
         <button style={styles.retryBtn} onClick={() => navigate('/quiz')}>
-          🔄 Coba Rekomendasi Lagi
+          <FaSyncAlt style={{ marginRight: '8px' }} /> Coba Rekomendasi Lagi
         </button>
       </div>
     </div>
@@ -134,7 +136,7 @@ function TopCard({ place, rank, onNavigate }) {
   return (
     <section style={styles.topSection}>
       <div style={styles.topBanner}>
-        <span style={styles.rankCrown}>🏆</span>
+        <span style={styles.rankCrown}><FaTrophy /></span>
         <span style={styles.rankLabel}>REKOMENDASI UTAMA</span>
       </div>
       <div style={styles.topCard} onClick={onNavigate}>
@@ -151,21 +153,21 @@ function TopCard({ place, rank, onNavigate }) {
           <p style={styles.topDesc}>{place.description}</p>
           <div style={styles.topMeta}>
             <div style={styles.metaItem}>
-              <span style={styles.metaLabel}>📏 Jarak</span>
+              <span style={styles.metaLabel}><FaRuler style={{ marginRight: '4px' }} /> Jarak</span>
               <span style={styles.metaVal}>{place.distance} km</span>
             </div>
             <div style={styles.metaItem}>
-              <span style={styles.metaLabel}>⭐ Rating</span>
+              <span style={styles.metaLabel}><FaStar style={{ marginRight: '4px' }} /> Rating</span>
               <span style={styles.metaVal}>{parseFloat(place.rating).toFixed(1)}/5</span>
             </div>
             <div style={styles.metaItem}>
-              <span style={styles.metaLabel}>🎟️ Harga</span>
+              <span style={styles.metaLabel}><FaTicketAlt style={{ marginRight: '4px' }} /> Harga</span>
               <span style={styles.metaVal}>
                 {place.harga_tiket > 0 ? `Rp ${Number(place.harga_tiket).toLocaleString('id-ID')}` : 'Gratis'}
               </span>
             </div>
             <div style={styles.metaItem}>
-              <span style={styles.metaLabel}>👥 Pengunjung</span>
+              <span style={styles.metaLabel}><FaUsers style={{ marginRight: '4px' }} /> Pengunjung</span>
               <span style={styles.metaVal}>{Number(place.jumlah_pengunjung).toLocaleString('id-ID')}</span>
             </div>
           </div>
@@ -177,19 +179,23 @@ function TopCard({ place, rank, onNavigate }) {
 
 const styles = {
   header: {
-    background: 'linear-gradient(135deg, #064e3b, #047857)',
-    color: '#fff',
+    backgroundColor: '#0f172a',
+    color: '#f8fafc',
     textAlign: 'center',
     padding: '40px 20px',
+    borderBottom: '1px solid #1e293b',
   },
   title: {
     fontSize: 'clamp(22px, 5vw, 30px)',
     fontWeight: 800,
     margin: '0 0 8px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   subtitle: {
     fontSize: '14px',
-    color: '#bbf7d0',
+    color: '#94a3b8',
     margin: 0,
   },
   section: {
@@ -200,37 +206,41 @@ const styles = {
   sectionTitle: {
     fontSize: '18px',
     fontWeight: 700,
-    color: '#1f2937',
+    color: '#0f172a',
     margin: '0 0 16px',
+    display: 'flex',
+    alignItems: 'center',
   },
   tableWrapper: {
     overflowX: 'auto',
-    borderRadius: '12px',
-    boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+    borderRadius: '4px',
+    border: '1px solid #e2e8f0',
   },
   table: {
     width: '100%',
     borderCollapse: 'collapse',
-    backgroundColor: '#fff',
+    backgroundColor: '#ffffff',
     fontSize: '13px',
   },
   th: {
     padding: '12px',
-    backgroundColor: '#f9fafb',
-    borderBottom: '2px solid #e5e7eb',
+    backgroundColor: '#f8fafc',
+    borderBottom: '1px solid #e2e8f0',
     fontSize: '12px',
     fontWeight: 600,
     textAlign: 'center',
     whiteSpace: 'nowrap',
+    color: '#475569',
+    textTransform: 'uppercase',
   },
   td: {
     padding: '12px',
-    borderBottom: '1px solid #f3f4f6',
+    borderBottom: '1px solid #f1f5f9',
     textAlign: 'center',
     verticalAlign: 'middle',
   },
   tr: {
-    transition: 'background-color 0.1s',
+    transition: 'background-color 0.15s',
   },
   rankBadge: {
     display: 'inline-flex',
@@ -238,29 +248,34 @@ const styles = {
     justifyContent: 'center',
     width: '28px',
     height: '28px',
-    borderRadius: '50%',
-    color: '#fff',
+    borderRadius: '4px',
+    color: '#ffffff',
     fontWeight: 700,
     fontSize: '13px',
   },
   catPill: {
     display: 'inline-block',
     padding: '3px 10px',
-    backgroundColor: '#f3f4f6',
-    borderRadius: '20px',
+    backgroundColor: '#f1f5f9',
+    borderRadius: '2px',
     fontSize: '12px',
     fontWeight: 500,
     textTransform: 'capitalize',
+    color: '#475569',
+    border: '1px solid #e2e8f0',
   },
   retryBtn: {
     padding: '13px 28px',
     fontSize: '15px',
     fontWeight: 600,
-    backgroundColor: '#16a34a',
-    color: '#fff',
+    backgroundColor: '#059669',
+    color: '#ffffff',
     border: 'none',
-    borderRadius: '10px',
+    borderRadius: '4px',
     cursor: 'pointer',
+    boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
+    display: 'inline-flex',
+    alignItems: 'center',
   },
   topSection: {
     maxWidth: '1100px',
@@ -273,25 +288,27 @@ const styles = {
     gap: '12px',
     marginBottom: '12px',
   },
-  rankCrown: { fontSize: '28px' },
+  rankCrown: { fontSize: '24px', color: '#059669' },
   rankLabel: {
     fontSize: '13px',
     fontWeight: 700,
-    color: '#15803d',
-    backgroundColor: '#dcfce7',
+    color: '#059669',
+    backgroundColor: '#ecfdf5',
     padding: '4px 14px',
-    borderRadius: '20px',
+    borderRadius: '2px',
     letterSpacing: '1px',
+    border: '1px solid #d1fae5',
   },
   topCard: {
     display: 'flex',
     gap: '24px',
-    backgroundColor: '#fff',
-    borderRadius: '16px',
+    backgroundColor: '#ffffff',
+    borderRadius: '4px',
     overflow: 'hidden',
-    boxShadow: '0 4px 20px rgba(22,163,74,0.12)',
+    boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
     cursor: 'pointer',
     flexWrap: 'wrap',
+    border: '1px solid #e2e8f0',
   },
   topImageWrap: {
     position: 'relative',
@@ -323,23 +340,24 @@ const styles = {
   topTitle: {
     fontSize: '22px',
     fontWeight: 800,
-    color: '#1f2937',
+    color: '#0f172a',
     margin: 0,
   },
   topCategory: {
     display: 'inline-block',
-    backgroundColor: '#dcfce7',
-    color: '#16a34a',
+    backgroundColor: '#f1f5f9',
+    color: '#059669',
     padding: '3px 12px',
-    borderRadius: '20px',
+    borderRadius: '2px',
     fontSize: '12px',
     fontWeight: 600,
     textTransform: 'capitalize',
     width: 'fit-content',
+    border: '1px solid #e2e8f0',
   },
   topDesc: {
     fontSize: '14px',
-    color: '#6b7280',
+    color: '#64748b',
     margin: 0,
     lineHeight: 1.6,
   },
@@ -349,7 +367,7 @@ const styles = {
     gap: '12px',
     marginTop: 'auto',
     paddingTop: '12px',
-    borderTop: '1px solid #e5e7eb',
+    borderTop: '1px solid #e2e8f0',
   },
   metaItem: {
     display: 'flex',
@@ -358,13 +376,15 @@ const styles = {
   },
   metaLabel: {
     fontSize: '11px',
-    color: '#9ca3af',
+    color: '#94a3b8',
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
+    display: 'flex',
+    alignItems: 'center',
   },
   metaVal: {
     fontSize: '14px',
     fontWeight: 600,
-    color: '#1f2937',
+    color: '#0f172a',
   },
 };

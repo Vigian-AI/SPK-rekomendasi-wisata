@@ -60,8 +60,7 @@ function mockRequest(endpoint, options) {
       });
     }
     if (endpoint.startsWith('/destination/') && !endpoint.includes('comment')) {
-      // Find single destination
-      const idMatch = endpoint.match(/\/destination\/(\d+)/);
+      const idMatch = endpoint.match(/\/destination\/detail\/(\d+)/);
       if (idMatch) {
         const id = parseInt(idMatch[1], 10);
         const place = MOCK_DESTINATIONS.find((d) => d.id === id);
@@ -71,10 +70,9 @@ function mockRequest(endpoint, options) {
         const sorted = [...MOCK_DESTINATIONS].sort((a, b) => b.jumlah_pengunjung - a.jumlah_pengunjung);
         return resolve({ status: 'success', data: sorted.slice(0, 3) });
       }
-      // Search
-      const nameMatch = endpoint.match(/\/destination\/(.+)/);
-      if (nameMatch && nameMatch[1] !== 'top') {
-        const searchName = decodeURIComponent(nameMatch[1]).toLowerCase();
+      const searchMatch = endpoint.match(/\/destination\/search\/(.+)/);
+      if (searchMatch) {
+        const searchName = decodeURIComponent(searchMatch[1]).toLowerCase();
         const results = MOCK_DESTINATIONS.filter((d) =>
           d.destination_name.toLowerCase().includes(searchName)
         );
@@ -131,7 +129,7 @@ function mockRequest(endpoint, options) {
 
         comparisons.sort((a, b) => b.score - a.score);
         return resolve({ status: 'success', nomineeDestinations: comparisons.slice(0, 3), totalEvaluated: comparisons.length });
-      } catch (e) {
+      } catch {
         return reject(new Error('Invalid predict request'));
       }
     }
@@ -141,8 +139,8 @@ function mockRequest(endpoint, options) {
 
 export const api = {
   getDestinations: () => request('/destinations'),
-  getDestination: (id) => request(`/destination/${id}`),
-  searchDestinations: (name) => request(`/destination/${encodeURIComponent(name)}`),
+  getDestination: (id) => request(`/destination/detail/${id}`),
+  searchDestinations: (name) => request(`/destination/search/${encodeURIComponent(name)}`),
   getTopDestinations: () => request('/destination/top'),
   predict: (preferences, userLongLat) =>
     request('/predict', {

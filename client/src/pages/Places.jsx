@@ -41,7 +41,7 @@ export default function Places() {
   };
 
   return (
-    <div style={{ paddingBottom: '80px' }}>
+    <div style={{ paddingBottom: '80px', backgroundColor: '#f8fafc' }}>
       <section style={styles.header}>
         <h1 style={styles.title}>Destinasi Wisata Kebumen</h1>
         <p style={styles.desc}>Jelajahi seluruh destinasi wisata terbaik di Kabupaten Kebumen</p>
@@ -51,7 +51,7 @@ export default function Places() {
         <div style={styles.container}>
           <input
             type="text"
-            placeholder="🔍 Cari destinasi..."
+            placeholder="Cari destinasi..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             style={styles.input}
@@ -63,9 +63,9 @@ export default function Places() {
                 onClick={() => setActiveCategory(cat)}
                 style={{
                   ...styles.catBtn,
-                  backgroundColor: activeCategory === cat ? '#16a34a' : '#f3f4f6',
-                  color: activeCategory === cat ? '#fff' : '#374151',
-                  border: `1px solid ${activeCategory === cat ? '#16a34a' : '#d1d5db'}`,
+                  backgroundColor: activeCategory === cat ? '#0f172a' : '#ffffff',
+                  color: activeCategory === cat ? '#ffffff' : '#0f172a',
+                  border: `1px solid ${activeCategory === cat ? '#0f172a' : '#e2e8f0'}`,
                 }}
               >
                 {cat === 'all' ? 'Semua' : cat}
@@ -82,8 +82,8 @@ export default function Places() {
             <div style={styles.loading}>Memuat destinasi...</div>
           ) : filtered.length === 0 ? (
             <div style={styles.empty}>
-              <span style={styles.emptyIcon}>🗺️</span>
-              <h3>Destinasi tidak ditemukan</h3>
+              <FaMap style={{ fontSize: '48px', marginBottom: '12px', display: 'block', color: '#94a3b8' }} />
+              <h3 style={{ color: '#0f172a', fontWeight: 700, marginBottom: '8px' }}>Destinasi tidak ditemukan</h3>
               <p>Coba kata kunci atau kategori lain</p>
             </div>
           ) : (
@@ -99,12 +99,15 @@ export default function Places() {
   );
 }
 
+import { FaMap } from 'react-icons/fa';
+
 const styles = {
   header: {
-    background: 'linear-gradient(135deg, #064e3b, #047857)',
-    color: '#fff',
+    backgroundColor: '#0f172a',
+    color: '#f8fafc',
     textAlign: 'center',
     padding: '48px 20px',
+    borderBottom: '1px solid #1e293b',
   },
   title: {
     fontSize: 'clamp(22px, 5vw, 30px)',
@@ -113,17 +116,16 @@ const styles = {
   },
   desc: {
     fontSize: '14px',
-    color: '#bbf7d0',
+    color: '#94a3b8',
     margin: 0,
   },
   filters: {
-    backgroundColor: '#fff',
-    borderBottom: '1px solid #e5e7eb',
+    backgroundColor: '#ffffff',
+    borderBottom: '1px solid #e2e8f0',
     padding: '16px 0',
     position: 'sticky',
     top: 0,
     zIndex: 10,
-    boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
   },
   container: {
     maxWidth: '1100px',
@@ -134,10 +136,12 @@ const styles = {
     width: '100%',
     padding: '12px 16px',
     fontSize: '14px',
-    border: '2px solid #d1d5db',
-    borderRadius: '10px',
+    border: '1px solid #e2e8f0',
+    borderRadius: '4px',
     marginBottom: '12px',
     outline: 'none',
+    backgroundColor: '#f8fafc',
+    color: '#0f172a',
     boxSizing: 'border-box',
   },
   catRow: {
@@ -148,17 +152,17 @@ const styles = {
   },
   catBtn: {
     padding: '6px 16px',
-    borderRadius: '20px',
+    borderRadius: '4px',
     fontSize: '13px',
     fontWeight: 500,
     cursor: 'pointer',
-    border: '1px solid #d1d5db',
+    border: '1px solid #e2e8f0',
     transition: 'all 0.15s',
     textTransform: 'capitalize',
   },
   count: {
     fontSize: '13px',
-    color: '#6b7280',
+    color: '#64748b',
     margin: '8px 0 0',
   },
   list: {
@@ -171,18 +175,13 @@ const styles = {
   },
   loading: {
     textAlign: 'center',
-    color: '#6b7280',
+    color: '#64748b',
     padding: '60px',
     fontSize: '15px',
   },
   empty: {
     textAlign: 'center',
     padding: '60px 20px',
-    color: '#6b7280',
-  },
-  emptyIcon: {
-    fontSize: '48px',
-    display: 'block',
-    marginBottom: '12px',
+    color: '#64748b',
   },
 };

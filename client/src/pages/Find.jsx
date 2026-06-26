@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { FaSearch } from 'react-icons/fa';
+import api from '../api';
 import PlaceCard from '../components/PlaceCard';
 
 export default function FindPage({ searchQuery }) {
@@ -12,23 +14,22 @@ export default function FindPage({ searchQuery }) {
       return;
     }
     setLoading(true);
-    fetch(`http://localhost:3001/api/destination/${encodeURIComponent(query)}`)
-      .then((r) => r.json())
+    api.searchDestinations(searchQuery)
       .then((data) => {
         setResults(data.data || []);
         setLoading(false);
       })
       .catch(() => setLoading(false));
-  }, [searchQuery]);
+  }, [query, searchQuery]);
 
   const navigateToPlace = (id) => {
     window.location.href = `/places/${id}`;
   };
 
   return (
-    <div style={{ paddingBottom: '80px' }}>
+    <div style={{ paddingBottom: '80px', backgroundColor: '#f8fafc' }}>
       <section style={styles.header}>
-        <h1 style={styles.title}>🔎 Hasil Pencarian</h1>
+        <h1 style={styles.title}><FaSearch style={{ marginRight: '8px' }} /> Hasil Pencarian</h1>
         <p style={styles.desc}>
           {query ? `Pencarian: "${query}"` : 'Masukkan kata kunci pencarian'}
         </p>
@@ -65,15 +66,15 @@ export default function FindPage({ searchQuery }) {
       <section style={styles.list}>
         <div style={styles.container}>
           {loading ? (
-            <div style={{ textAlign: 'center', padding: '60px', color: '#6b7280' }}>
+            <div style={{ textAlign: 'center', padding: '60px', color: '#64748b' }}>
               Mencari destinasi...
             </div>
           ) : results.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '60px', color: '#6b7280' }}>
-              <span style={{ fontSize: '40px' }}>🔍</span>
-              <h3>Destinasi tidak ditemukan</h3>
+            <div style={{ textAlign: 'center', padding: '60px', color: '#64748b' }}>
+              <FaSearch style={{ fontSize: '40px', marginBottom: '16px', display: 'block', color: '#94a3b8' }} />
+              <h3 style={{ color: '#0f172a', fontWeight: 700, marginBottom: '8px' }}>Destinasi tidak ditemukan</h3>
               <p>Coba kata kunci lain atau lihat semua destinasi.</p>
-              <a href="/places" style={{ color: '#16a34a', marginTop: '8px', display: 'inline-block' }}>
+              <a href="/places" style={{ color: '#059669', marginTop: '8px', display: 'inline-block', fontWeight: 600 }}>
                 Lihat semua destinasi →
               </a>
             </div>
@@ -92,24 +93,28 @@ export default function FindPage({ searchQuery }) {
 
 const styles = {
   header: {
-    background: 'linear-gradient(135deg, #064e3b, #047857)',
-    color: '#fff',
+    backgroundColor: '#0f172a',
+    color: '#f8fafc',
     textAlign: 'center',
     padding: '36px 20px',
+    borderBottom: '1px solid #1e293b',
   },
   title: {
     fontSize: 'clamp(20px, 4vw, 26px)',
     fontWeight: 800,
     margin: '0 0 8px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   desc: {
     fontSize: '14px',
-    color: '#bbf7d0',
+    color: '#94a3b8',
     margin: 0,
   },
   searchWrap: {
-    backgroundColor: '#fff',
-    borderBottom: '1px solid #e5e7eb',
+    backgroundColor: '#ffffff',
+    borderBottom: '1px solid #e2e8f0',
     padding: '16px 0',
   },
   container: { maxWidth: '900px', margin: '0 auto', padding: '0 16px' },
@@ -121,19 +126,22 @@ const styles = {
     flex: 1,
     padding: '12px 16px',
     fontSize: '14px',
-    border: '2px solid #d1d5db',
-    borderRadius: '10px',
+    border: '1px solid #e2e8f0',
+    borderRadius: '4px',
     outline: 'none',
+    backgroundColor: '#f8fafc',
+    color: '#0f172a',
   },
   btn: {
     padding: '12px 20px',
     fontSize: '14px',
     fontWeight: 600,
-    backgroundColor: '#16a34a',
-    color: '#fff',
+    backgroundColor: '#059669',
+    color: '#ffffff',
     border: 'none',
-    borderRadius: '10px',
+    borderRadius: '4px',
     cursor: 'pointer',
+    boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
   },
   list: { padding: '24px 0' },
   grid: {
