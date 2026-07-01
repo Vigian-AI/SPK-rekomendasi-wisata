@@ -21,7 +21,7 @@ export default function Home() {
   }, []);
 
   const handlePredict = async (payload) => {
-    const result = await api.predict(payload.preferences, payload.userLongLat);
+    const result = await api.predict(payload.preferences, payload.userLongLat, payload.categories);
     localStorage.setItem('spkResult', JSON.stringify(result));
   };
 

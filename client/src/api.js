@@ -82,10 +82,10 @@ function mockRequest(endpoint, options) {
     if (endpoint === '/predict' && options.method === 'POST') {
       try {
         const body = JSON.parse(options.body);
-        const { preferences, userLongLat } = body;
+        const { preferences, userLongLat, categories } = body;
         const [userLat, userLng] = userLongLat.split(',').map(parseFloat);
 
-        const weights = { distance: 4, rating: 3, harga_tiket: 2, jumlah_pengunjung: 1 };
+        const weights = { distance: 3, rating: 3, harga_tiket: 2, jumlah_pengunjung: 2 };
 
         const R = 6371;
         const haversineDistance = (lat1, lon1, lat2, lon2) => {
@@ -95,34 +95,47 @@ function mockRequest(endpoint, options) {
           return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         };
 
-        const comparisons = MOCK_DESTINATIONS.map((d) => {
-          const coords = d.longlat.split(',').map(parseFloat);
-          const dist = haversineDistance(userLat, userLng, coords[0], coords[1]);
-          const distances = MOCK_DESTINATIONS.map((dd) => haversineDistance(userLat, userLng, ...dd.longlat.split(',').map(parseFloat)));
-          const maxD = Math.max(...distances);
-          const minD = Math.min(...distances);
-          const maxR = Math.max(...MOCK_DESTINATIONS.map((dd) => parseFloat(dd.rating)));
-          const minR = Math.min(...MOCK_DESTINATIONS.map((dd) => parseFloat(dd.rating)));
-          const prices = MOCK_DESTINATIONS.map((dd) => parseFloat(dd.harga_tiket));
-          const maxP = Math.max(...prices);
-          const minP = Math.min(...prices);
-          const visitors = MOCK_DESTINATIONS.map((dd) => parseInt(dd.jumlah_pengunjung, 10));
-          const maxV = Math.max(...visitors);
-          const minV = Math.min(...visitors);
+        // Filter berdasarkan kategori yang dipilih
+        const filtered = (categories && categories.length > 0)
+          ? MOCK_DESTINATIONS.filter((d) => categories.includes(d.category))
+          : MOCK_DESTINATIONS;
 
-          const dScore = maxD === minD ? 0 : (maxD - dist) / (maxD - minD);
-          const rScore = maxR === minR ? 0 : (parseFloat(d.rating) - minR) / (maxR - minR);
-          const pScore = maxP === minP ? 0 : (maxP - parseFloat(d.harga_tiket)) / (maxP - minP);
-          const vScore = maxV === minV ? 0 : (parseInt(d.jumlah_pengunjung, 10) - minV) / (maxV - minV);
+        if (filtered.length === 0) {
+          return resolve({ status: 'success', nomineeDestinations: [], totalEvaluated: 0 });
+        }
 
-          let score = 0;
-          preferences.forEach((pref) => {
-            const w = weights[pref.type] || 1;
-            if (pref.type === 'distance') score += (pref.value === 'true' ? 1 : 0) * dScore * w;
-            if (pref.type === 'rating') score += (pref.value === 'true' ? 1 : 0) * rScore * w;
-            if (pref.type === 'harga_tiket') score += (pref.value === 'true' ? 1 : 0) * pScore * w;
-            if (pref.type === 'jumlah_pengunjung') score += (pref.value === 'true' ? 1 : 0) * vScore * w;
-          });
+        // Konversi preferensi user
+        const prefMap = {};
+        preferences.forEach((pref) => { prefMap[pref.type] = pref.value === 'true'; });
+
+        const distances = filtered.map((d) => haversineDistance(userLat, userLng, ...d.longlat.split(',').map(parseFloat)));
+        const maxD = Math.max(...distances); const minD = Math.min(...distances);
+        const maxR = Math.max(...filtered.map((d) => parseFloat(d.rating)));
+        const minR = Math.min(...filtered.map((d) => parseFloat(d.rating)));
+        const maxP = Math.max(...filtered.map((d) => parseFloat(d.harga_tiket)));
+        const minP = Math.min(...filtered.map((d) => parseFloat(d.harga_tiket)));
+        const maxV = Math.max(...filtered.map((d) => parseInt(d.jumlah_pengunjung, 10)));
+        const minV = Math.min(...filtered.map((d) => parseInt(d.jumlah_pengunjung, 10)));
+
+        const comparisons = filtered.map((d, i) => {
+          const dist = distances[i];
+
+          // Jarak: dekat lebih baik jika true, jauh lebih baik jika false
+          const closeScore = maxD === minD ? 1 : (maxD - dist) / (maxD - minD);
+          const dScore = prefMap.distance ? closeScore : (1 - closeScore);
+
+          // Rating: selalu tinggi = baik
+          const rScore = maxR === minR ? 1 : (parseFloat(d.rating) - minR) / (maxR - minR);
+
+          // Harga: murah lebih baik jika true, bebas = netral
+          const cheapScore = maxP === minP ? 1 : (maxP - parseFloat(d.harga_tiket)) / (maxP - minP);
+          const pScore = prefMap.harga_tiket ? cheapScore : 0.5;
+
+          // Pengunjung: ramai lebih baik jika true, sepi lebih baik jika false
+          const busyScore = maxV === minV ? 1 : (parseInt(d.jumlah_pengunjung, 10) - minV) / (maxV - minV);
+          const vScore = prefMap.jumlah_pengunjung ? busyScore : (1 - busyScore);
+
+          const score = dScore * weights.distance + rScore * weights.rating + pScore * weights.harga_tiket + vScore * weights.jumlah_pengunjung;
 
           return { ...d, distance: parseFloat(dist.toFixed(2)), score: parseFloat(score.toFixed(4)) };
         });
@@ -142,10 +155,10 @@ export const api = {
   getDestination: (id) => request(`/destination/detail/${id}`),
   searchDestinations: (name) => request(`/destination/search/${encodeURIComponent(name)}`),
   getTopDestinations: () => request('/destination/top'),
-  predict: (preferences, userLongLat) =>
+  predict: (preferences, userLongLat, categories) =>
     request('/predict', {
       method: 'POST',
-      body: JSON.stringify({ preferences, userLongLat }),
+      body: JSON.stringify({ preferences, userLongLat, categories }),
     }),
   predictAlt: (rating, category, userLongLat) =>
     request('/predict2', {

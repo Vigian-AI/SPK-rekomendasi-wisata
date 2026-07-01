@@ -6,7 +6,7 @@ const router = express.Router();
 
 router.post('/predict', async (req, res) => {
   try {
-    const { preferences, userLongLat } = req.body;
+    const { preferences, userLongLat, categories } = req.body;
 
     if (!preferences || !Array.isArray(preferences)) {
       return res.status(400).json({ status: 'error', message: 'Invalid input: preferences array required' });
@@ -15,7 +15,7 @@ router.post('/predict', async (req, res) => {
       return res.status(400).json({ status: 'error', message: 'Invalid input: userLongLat string required' });
     }
 
-    const result = await calculateSPK({ preferences, userLongLat });
+    const result = await calculateSPK({ preferences, userLongLat, categories });
     res.json(result);
   } catch (error) {
     console.error('Error in predict:', error);

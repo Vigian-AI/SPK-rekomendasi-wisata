@@ -93,7 +93,7 @@ export default function QuizModal({ isOpen, onClose, onSubmit }) {
     ];
 
     try {
-      await onSubmit({ preferences: prefsPayload, userLongLat });
+      await onSubmit({ preferences: prefsPayload, userLongLat, categories });
       onClose();
       navigate('/results');
     } catch (err) {
