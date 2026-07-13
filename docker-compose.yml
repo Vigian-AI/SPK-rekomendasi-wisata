@@ -1,0 +1,66 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: spk-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: okmqaz0912
+      POSTGRES_DB: spk_kebumen
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./server/src/config/seed.sql:/docker-entrypoint-initdb.d/01-seed.sql
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d spk_kebumen"]
+      interval: 2s
+      timeout: 5s
+      retries: 5
+    networks:
+      - spk-network
+
+  backend:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    container_name: spk-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: okmqaz0912
+      DB_NAME: spk_kebumen
+    ports:
+      - "127.0.0.1:3001:3001"
+    networks:
+      - spk-network
+
+  frontend:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+      args:
+        VITE_API_URL: /api
+    container_name: spk-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_started
+    ports:
+      - "80:80"
+    networks:
+      - spk-network
+
+networks:
+  spk-network:
+    driver: bridge
+
+volumes:
+  postgres_data:

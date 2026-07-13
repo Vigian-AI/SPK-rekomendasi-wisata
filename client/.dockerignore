@@ -1,0 +1,12 @@
+node_modules
+npm-debug.log
+Dockerfile
+.dockerignore
+.git
+.gitignore
+public
+src
+index.html
+vite.config.js
+package.json
+package-lock.json
